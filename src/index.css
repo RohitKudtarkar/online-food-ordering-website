@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-brand-cream text-brand-charcoal font-sans antialiased transition-colors duration-200 overflow-x-hidden;
+  }
+
+  html.dark body {
+    @apply bg-brand-darkBg text-[#F7F2EC];
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.food-card {
+  @apply bg-white dark:bg-brand-darkCard border border-[#F1E2D2] dark:border-brand-darkBorder rounded-2xl shadow-card transition-all duration-300 ease-out;
+}
+
+.food-card:hover {
+  @apply -translate-y-1.5 shadow-cardHover border-brand-orange/40;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange hover:bg-brand-orangeHover active:scale-[0.99] text-white font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-orange/40;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-peach/70 hover:bg-brand-peach dark:bg-brand-darkBorder dark:hover:bg-[#3A312B] text-brand-charcoal dark:text-[#F7F2EC] font-semibold transition-all duration-200;
+}
