@@ -94,12 +94,12 @@ export default function FoodCard({ dish, onCustomize }) {
           className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center shadow-md backdrop-blur-xs transition-all duration-300 hover:-translate-y-1 hover:scale-110 hover:shadow-xl hover:shadow-black/25 cursor-pointer ${
             isFav
               ? 'bg-white text-rose-500 shadow-rose-500/25'
-              : 'bg-white/95 text-rose-500 hover:bg-white'
+              : 'bg-white/95 text-[#7D7067] hover:text-rose-500 hover:bg-white'
           }`}
         >
           <Heart
             className={`w-4 h-4 transition-transform duration-300 ${
-              isFav ? 'fill-rose-500 scale-110' : 'fill-rose-500/85'
+              isFav ? 'fill-rose-500 scale-110' : 'fill-none'
             }`}
           />
         </button>
