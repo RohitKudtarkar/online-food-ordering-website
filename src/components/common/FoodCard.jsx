@@ -1,30 +1,25 @@
-import { useState } from 'react';
 import { Star, Heart, Clock, Plus, Flame, Leaf } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
+import { useStore } from '../../context/StoreContext';
 import { formatPrice } from '../../utils/formatters';
 
 export default function FoodCard({ dish, onCustomize }) {
   const { currency } = useTheme();
   const { addToCart, addItem } = useCart();
   const { addToast } = useToast();
-  const [isFav, setIsFav] = useState(false);
+  const { wishlist = [], toggleWishlist } = useStore();
+  const isFav = Array.isArray(wishlist) && wishlist.includes(dish.id);
 
   const kitchenLabel = dish.kitchen?.trim() || dish.category?.trim() || '';
 
   const toggleFavorite = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsFav((prev) => {
-      const next = !prev;
-      addToast(
-        next ? `Saved ${dish.name} to favorites` : `Removed ${dish.name} from favorites`,
-        'info',
-        { duration: 2000 }
-      );
-      return next;
-    });
+    if (typeof toggleWishlist === 'function') {
+      toggleWishlist(dish.id);
+    }
   };
 
   const handleAddDish = (e) => {
