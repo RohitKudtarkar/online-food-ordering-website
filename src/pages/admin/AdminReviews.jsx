@@ -79,7 +79,7 @@ export default function AdminReviews() {
       if (!matchesRating) return false;
       if (!q) return true;
 
-      const authorMatch = String(rev.authorName || rev.customerName || '')
+      const authorMatch = String(rev.authorName || rev.customerName || rev.userName || '')
         .toLowerCase()
         .includes(q);
       const dishMatch = String(rev.dishName || '').toLowerCase().includes(q);
@@ -219,7 +219,8 @@ export default function AdminReviews() {
       ) : (
         <div className="space-y-4">
           {filteredReviews.map((review) => {
-            const author = review.authorName || review.customerName || 'Verified Buyer';
+            const author =
+              review.authorName || review.customerName || review.userName || 'Verified Buyer';
             const commentText = review.comment || review.text || '';
 
             return (
@@ -320,7 +321,10 @@ export default function AdminReviews() {
             <div className="p-3.5 rounded-2xl bg-brand-cream/75 dark:bg-brand-darkBg border border-[#E8D5C2] dark:border-brand-darkBorder space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-extrabold text-brand-charcoal dark:text-white">
-                  {reviewToDelete.authorName || reviewToDelete.customerName || 'Verified Buyer'}
+                  {reviewToDelete.authorName ||
+                    reviewToDelete.customerName ||
+                    reviewToDelete.userName ||
+                    'Verified Buyer'}
                 </p>
                 <StarRatingRow rating={reviewToDelete.rating} />
               </div>

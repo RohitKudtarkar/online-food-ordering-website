@@ -245,8 +245,18 @@ export function StoreProvider({ children }) {
 
   // Reviews
   const addReview = (reviewData) => {
+    const reviewerName =
+      reviewData?.authorName ||
+      reviewData?.customerName ||
+      reviewData?.userName ||
+      user?.name ||
+      'Demo Buyer';
+
     const newRev = {
       ...reviewData,
+      userName: reviewerName,
+      authorName: reviewerName,
+      customerName: reviewerName,
       id: `rev-${Date.now()}`,
       date: new Date().toISOString().slice(0, 10),
       featured: true,
