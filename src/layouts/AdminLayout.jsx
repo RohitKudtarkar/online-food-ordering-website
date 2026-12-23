@@ -42,7 +42,7 @@ const ADMIN_LINKS = [
 ];
 
 export default function AdminLayout() {
-  const { switchRole, logout } = useAuth();
+  const { user, switchRole, logout } = useAuth();
   const themeCtx = useTheme();
   const { addToast } = useToast();
   const navigate = useNavigate();
@@ -300,10 +300,10 @@ export default function AdminLayout() {
               Admin Workspace • Demo
             </span>
             <h3 className="font-bold text-base text-brand-charcoal dark:text-white mt-0.5">
-              Admin Workspace
+              {user?.name || 'Admin Workspace'}
             </h3>
             <p className="text-xs text-[#7B6E65] dark:text-[#A99E94] mt-0.5 break-all">
-              adminworkspace@foodordering.demo
+              {user?.email || 'adminworkspace@foodordering.demo'}
             </p>
           </div>
 

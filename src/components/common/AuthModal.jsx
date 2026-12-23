@@ -225,8 +225,6 @@ export default function AuthModal() {
       ? 'admin'
       : isDemoBuyer
       ? 'buyer'
-      : mode === 'signup'
-      ? 'buyer'
       : selectedRole;
 
     if (mode === 'signup') {
@@ -235,7 +233,7 @@ export default function AuthModal() {
           name: cleanName,
           email: cleanEmail,
           password: cleanPassword,
-          role: 'buyer',
+          role: selectedRole,
           rememberMe: false,
         });
         if (res && res.ok === false) {
@@ -245,7 +243,12 @@ export default function AuthModal() {
           return;
         }
       }
-      addToast('Account created. You can now sign in.', 'success');
+      addToast(
+        `${
+          selectedRole === 'admin' ? 'Admin' : 'Buyer'
+        } account created. You can now sign in.`,
+        'success'
+      );
       applyBlankFields();
       setMode('signin');
       return;
@@ -282,7 +285,9 @@ export default function AuthModal() {
 
   const primaryCtaLabel =
     mode === 'signup'
-      ? 'Create Buyer Account'
+      ? selectedRole === 'admin'
+        ? 'Create Admin Account'
+        : 'Create Buyer Account'
       : selectedRole === 'admin'
       ? 'Sign In as Admin'
       : 'Sign In as Buyer';
@@ -398,7 +403,7 @@ export default function AuthModal() {
               <p className="text-xs sm:text-sm text-[#B8ADA3] mt-1 leading-relaxed">
                 {mode === 'signin'
                   ? 'Sign in with your account or select a demo workspace role below.'
-                  : 'Create a new account to place orders and manage your profile.'}
+                  : 'Create a new account to access the Buyer or Admin workspace.'}
               </p>
             </div>
 
@@ -505,6 +510,45 @@ export default function AuthModal() {
                   </button>
                 </div>
               </div>
+
+              {/* Account Role Selector (Sign Up only) */}
+              {mode === 'signup' && (
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[#D7CCC3]">
+                    Account Role <span className="text-brand-orange">*</span>
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRole('buyer')}
+                      className={`py-2.5 px-3 rounded-2xl text-xs font-extrabold border flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer ${
+                        selectedRole === 'buyer'
+                          ? 'bg-brand-orange/15 text-amber-200 border-brand-orange shadow-sm'
+                          : 'bg-[#241E1B] text-[#D7CCC3] border-white/12 hover:border-brand-orange/55 hover:text-white'
+                      }`}
+                    >
+                      <UserCheck className="w-4 h-4 text-brand-orange shrink-0" />
+                      <span>Buyer</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRole('admin')}
+                      className={`py-2.5 px-3 rounded-2xl text-xs font-extrabold border flex items-center justify-center gap-2 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer ${
+                        selectedRole === 'admin'
+                          ? 'bg-brand-orange/15 text-amber-200 border-brand-orange shadow-sm'
+                          : 'bg-[#241E1B] text-[#D7CCC3] border-white/12 hover:border-brand-orange/55 hover:text-white'
+                      }`}
+                    >
+                      <ShieldCheck className="w-4 h-4 text-brand-orange shrink-0" />
+                      <span>Admin</span>
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#9E9389]">
+                    Demo mode: role selection is enabled to preview both dashboards.
+                  </p>
+                </div>
+              )}
 
               {errorMsg && (
                 <div
