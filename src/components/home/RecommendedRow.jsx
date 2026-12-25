@@ -344,13 +344,18 @@ function DishCustomizeModal({ dish, currency, onClose, onConfirmAdd }) {
   );
 }
 
-export default function RecommendedRow({
-  dishes = DEFAULT_POPULAR_DISHES,
-}) {
+export default function RecommendedRow({ dishes }) {
   const { currency } = useTheme();
   const { addToCart, addItem, setIsDrawerOpen } = useCart();
   const { addToast } = useToast();
   const store = useStore();
+
+  const popularDishes =
+    Array.isArray(dishes) && dishes.length > 0
+      ? dishes
+      : Array.isArray(store?.dishes) && store.dishes.length > 0
+      ? store.dishes
+      : DEFAULT_POPULAR_DISHES;
 
   const [localFavorites, setLocalFavorites] = useState({});
   const [pinnedKitchens, setPinnedKitchens] = useState({});
@@ -509,7 +514,7 @@ export default function RecommendedRow({
 
       {/* 4-Column Popular Dish Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-        {dishes.slice(0, 4).map((dish, index) => {
+        {popularDishes.slice(0, 4).map((dish, index) => {
           const isFav = isDishSaved(dish.id);
           const isKitchenPinned = Boolean(pinnedKitchens[dish.id]);
           const isPrepPinned = Boolean(pinnedPrepDishes[dish.id]);

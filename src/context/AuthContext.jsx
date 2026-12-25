@@ -621,6 +621,7 @@ export function AuthProvider({ children }) {
     setRememberedEmail(shouldKeepEmail && currentEmail ? currentEmail : '');
     setUser(null);
     setRedirectAfterAuth(null);
+    window.dispatchEvent(new Event('ofow-logout'));
   };
 
   const currentUserKey = normalizeEmail(user?.email);

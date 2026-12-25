@@ -26,6 +26,11 @@ function normalizeEmail(email) {
   return typeof email === 'string' ? email.trim().toLowerCase() : '';
 }
 
+function getWishlistKey(email) {
+  const norm = normalizeEmail(email);
+  return norm ? `ofow_wishlist_${norm}` : null;
+}
+
 function formatActivityTime(date = new Date()) {
   return date.toLocaleTimeString('en-US', {
     hour: '2-digit',
@@ -46,9 +51,10 @@ export function StoreProvider({ children }) {
   const [orders, setOrders] = useState(() => loadStorage('ofow_orders', SEED_ORDERS));
   const [coupons, setCoupons] = useState(() => loadStorage('ofow_coupons', SEED_COUPONS));
   const [reviews, setReviews] = useState(() => loadStorage('ofow_reviews', SEED_REVIEWS));
-  const [wishlist, setWishlist] = useState(() =>
-    loadStorage('ofow_wishlist', ['dish-1', 'dish-3'])
-  );
+  const [wishlist, setWishlist] = useState(() => {
+    const key = getWishlistKey(user?.email);
+    return key ? loadStorage(key, ['dish-1', 'dish-3']) : [];
+  });
   const [recentlyViewed, setRecentlyViewed] = useState(() =>
     loadStorage('ofow_recent', ['dish-1', 'dish-2', 'dish-6'])
   );
@@ -81,10 +87,6 @@ export function StoreProvider({ children }) {
   useEffect(() => localStorage.setItem('ofow_coupons', JSON.stringify(coupons)), [coupons]);
   useEffect(() => localStorage.setItem('ofow_reviews', JSON.stringify(reviews)), [reviews]);
   useEffect(
-    () => localStorage.setItem('ofow_wishlist', JSON.stringify(wishlist)),
-    [wishlist]
-  );
-  useEffect(
     () => localStorage.setItem('ofow_recent', JSON.stringify(recentlyViewed)),
     [recentlyViewed]
   );
@@ -96,6 +98,38 @@ export function StoreProvider({ children }) {
     () => localStorage.setItem('ofow_activity', JSON.stringify(activityLog)),
     [activityLog]
   );
+
+  // Load and merge guest wishlist into the signed-in user's wishlist on login
+  useEffect(() => {
+    const key = getWishlistKey(user?.email);
+    if (key) {
+      const savedUserWishlist = loadStorage(key, ['dish-1', 'dish-3']);
+      setWishlist((prevGuest) => {
+        const merged = Array.from(new Set([...prevGuest, ...savedUserWishlist]));
+        localStorage.setItem(key, JSON.stringify(merged));
+        return merged;
+      });
+    } else {
+      setWishlist([]);
+    }
+  }, [user?.email]);
+
+  // Save wishlist under the current user's key
+  useEffect(() => {
+    const key = getWishlistKey(user?.email);
+    if (key) {
+      localStorage.setItem(key, JSON.stringify(wishlist));
+    }
+  }, [wishlist, user?.email]);
+
+  // Clear in-memory wishlist on logout without deleting saved user data
+  useEffect(() => {
+    const handleLogout = () => {
+      setWishlist([]);
+    };
+    window.addEventListener('ofow-logout', handleLogout);
+    return () => window.removeEventListener('ofow-logout', handleLogout);
+  }, []);
 
   const logActivity = (action, explicitEmail = null) => {
     const time = formatActivityTime(new Date());

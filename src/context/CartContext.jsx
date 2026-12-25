@@ -1,29 +1,82 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useStore } from './StoreContext';
 import { useToast } from './ToastContext';
+import { useAuth } from './AuthContext';
 
 const CartContext = createContext();
+
+function getCartKey(email) {
+  const norm = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  return norm ? `ofow_cart_${norm}` : null;
+}
+
+function loadCart(key) {
+  if (!key) return [];
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+}
 
 export function CartProvider({ children }) {
   const { addToast } = useToast();
   const { coupons } = useStore();
+  const { user } = useAuth();
 
-  const [cartItems, setCartItems] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ofow_cart');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [cartItems, setCartItems] = useState(() => loadCart(getCartKey(user?.email)));
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [useRewardDiscount, setUseRewardDiscount] = useState(false);
 
+  // Load and merge guest cart items into the signed-in user's cart on login
   useEffect(() => {
-    localStorage.setItem('ofow_cart', JSON.stringify(cartItems));
-  }, [cartItems]);
+    const key = getCartKey(user?.email);
+    if (key) {
+      const savedUserCart = loadCart(key);
+      setCartItems((prevGuest) => {
+        const merged = [...savedUserCart];
+        prevGuest.forEach((guestItem) => {
+          const idx = merged.findIndex((i) => i.signature === guestItem.signature);
+          if (idx > -1) {
+            merged[idx] = {
+              ...merged[idx],
+              quantity: merged[idx].quantity + guestItem.quantity,
+            };
+          } else {
+            merged.push(guestItem);
+          }
+        });
+        localStorage.setItem(key, JSON.stringify(merged));
+        return merged;
+      });
+    } else {
+      setCartItems([]);
+    }
+    setAppliedCoupon(null);
+    setUseRewardDiscount(false);
+  }, [user?.email]);
+
+  // Save cart under the current user's key
+  useEffect(() => {
+    const key = getCartKey(user?.email);
+    if (key) {
+      localStorage.setItem(key, JSON.stringify(cartItems));
+    }
+  }, [cartItems, user?.email]);
+
+  // Clear in-memory cart on logout without deleting saved user data
+  useEffect(() => {
+    const handleLogout = () => {
+      setCartItems([]);
+      setAppliedCoupon(null);
+      setUseRewardDiscount(false);
+    };
+    window.addEventListener('ofow-logout', handleLogout);
+    return () => window.removeEventListener('ofow-logout', handleLogout);
+  }, []);
 
   const addToCart = (dish, options = {}) => {
     const size = options.size || dish.sizes?.[0]?.label || 'Regular';
